@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="fr" id="html-root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CleanYourWords — Purificateur de texte instantané</title>
+<meta name="description" content="Collez votre texte, cochez les options, obtenez un texte propre en un clic. Supprimez les espaces inutiles, caractères spéciaux, lignes vides et plus encore.">
+<meta name="keywords" content="nettoyer texte en ligne, supprimer espaces texte, purifier texte copié, formatter texte, nettoyer copier coller">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2EB;
+    --surface: #FDFCF8;
+    --surface2: #EFECE4;
+    --ink: #1A1916;
+    --ink2: #5C5A54;
+    --ink3: #9A9890;
+    --accent: #2D5A27;
+    --accent-light: #E8F0E7;
+    --accent-text: #1E3E1A;
+    --border: rgba(26,25,22,0.12);
+    --border-strong: rgba(26,25,22,0.22);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 18px; height: 18px; }
+
+  .logo-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .logo-name span { color: var(--accent); }
+
+  .tagline {
+    font-size: 0.8rem;
+    color: var(--ink3);
+    font-style: italic;
+  }
+
+  /* ── LANG SWITCHER ── */
+  .lang-switcher {
+    display: flex;
+    align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border-strong);
+    border-radius: 100px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .lang-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: none;
+    background: transparent;
+    color: var(--ink3);
+    padding: 4px 10px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .lang-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+  }
+
+  .lang-btn:hover:not(.active) { color: var(--ink2); }
+
+  /* ── AD BANNER ── */
+  .ad-banner {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 2rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--ink3);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 0.6rem;
+  }
+
+  .hero p {
+    color: var(--ink2);
+    font-size: 1.05rem;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── TOOL AREA ── */
+  .tool-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (max-width: 700px) {
+    .tool-wrap { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 0.75rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface2);
+  }
+
+  .panel-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .char-count {
+    font-size: 0.75rem;
+    color: var(--ink3);
+    font-family: 'DM Mono', monospace;
+  }
+
+  textarea {
+    width: 100%;
+    height: 260px;
+    padding: 1rem 1.1rem;
+    border: none;
+    outline: none;
+    resize: vertical;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  textarea::placeholder { color: var(--ink3); }
+
+  #output {
+    background: var(--surface);
+    cursor: default;
+  }
+
+  /* ── OPTIONS ── */
+  .options-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .options-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink2);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 1rem;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+    user-select: none;
+    background: var(--surface);
+  }
+
+  .option:hover { border-color: var(--border-strong); background: var(--surface2); }
+
+  .option.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+
+  .option input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin-top: 1px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .option-text strong {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .option-text small {
+    font-size: 0.75rem;
+    color: var(--ink3);
+    line-height: 1.4;
+  }
+
+  /* ── ACTIONS ── */
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .btn-clean {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.8rem 2rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn-clean:hover { opacity: 0.88; }
+  .btn-clean:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink2);
+    border: 1px solid var(--border-strong);
+    padding: 0.8rem 1.4rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-secondary:hover { background: var(--surface2); color: var(--ink); }
+
+  .btn-copy {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    border: 1px solid rgba(45,90,39,0.25);
+    padding: 0.8rem 1.4rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-copy:hover { background: #d5e8d3; }
+
+  /* ── STATS ── */
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    color: var(--ink2);
+    font-family: 'DM Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat-pill strong { color: var(--ink); font-weight: 500; }
+
+  /* ── AD SIDE ── */
+  .ad-sidebar {
+    display: none;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: #fff;
+    padding: 0.65rem 1.4rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--ink3);
+  }
+
+  /* ── SELECT ALL ── */
+  .select-links {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .select-link {
+    font-size: 0.78rem;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 5h12M3 9h8M3 13h10" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="14" cy="13" r="3" fill="white"/>
+        <path d="M13 13l.8.8 1.4-1.6" stroke="#2D5A27" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">Clean<span>YourWords</span></div>
+    </div>
+  </div>
+  <div class="tagline" data-i18n="tagline">Le purificateur de texte instantané</div>
+  <div class="lang-switcher">
+    <button class="lang-btn active" id="btn-fr" onclick="setLang('fr')">FR</button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+  </div>
+</header>
+
+<!-- Zone publicitaire en-tête — remplacer par votre code AdSense -->
+<div class="ad-banner">
+  <!-- ESPACE PUBLICITAIRE — Google AdSense leaderboard 728×90 -->
+  <div style="height:40px; background:#EFECE4; border-radius:4px; display:flex; align-items:center; justify-content:center; max-width:728px; margin:0 auto; font-size:0.7rem; color:#9A9890;">[ Emplacement publicitaire — AdSense 728×90 ]</div>
+</div>
+
+<main>
+  <div class="hero">
+    <h1 data-i18n="hero-title">Texte collé, texte propre.<br><em style="font-style:italic; color:var(--accent);">Instantanément.</em></h1>
+    <p data-i18n="hero-sub">Collez votre texte depuis Word, PDF, email ou n'importe où. Cochez ce que vous voulez corriger. Cliquez. C'est propre.</p>
+  </div>
+
+  <!-- Éditeurs de texte -->
+  <div class="tool-wrap">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-label" data-i18n="panel-input">Texte brut</span>
+        <span class="char-count" id="in-count">0 <span data-i18n="chars">caractères</span></span>
+      </div>
+      <textarea id="input" placeholder="Collez votre texte ici...&#10;&#10;Exemples :&#10;- Texte copié depuis Word avec des espaces  bizarres&#10;- Lignes vides inutiles&#10;&#10;&#10;- Caractères spéciaux : &#34; « » …&#10;- TOUT EN MAJUSCULES ou tOuT eN bAs"></textarea>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-label" data-i18n="panel-output">Texte nettoyé</span>
+        <span class="char-count" id="out-count">0 <span data-i18n="chars">caractères</span></span>
+      </div>
+      <textarea id="output" readonly data-i18n-placeholder="output-placeholder" placeholder="Votre texte nettoyé apparaîtra ici..."></textarea>
+    </div>
+  </div>
+
+  <!-- Options -->
+  <div class="options-section">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+      <div class="options-title" style="margin-bottom:0;" data-i18n="options-title">Options de nettoyage</div>
+      <div class="select-links">
+        <button class="select-link" onclick="selectAll()" data-i18n="select-all">Tout cocher</button>
+        <span style="color:var(--ink3); font-size:0.78rem;">·</span>
+        <button class="select-link" onclick="selectNone()" data-i18n="select-none">Tout décocher</button>
+      </div>
+    </div>
+    <div class="options-grid">
+      <label class="option active">
+        <input type="checkbox" checked data-action="trim-spaces" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-trim-spaces-title">Espaces multiples</strong>
+          <small data-i18n="opt-trim-spaces-desc">Réduit "mot&nbsp;&nbsp;&nbsp;mot" en "mot mot"</small>
+        </div>
+      </label>
+      <label class="option active">
+        <input type="checkbox" checked data-action="trim-lines" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-trim-lines-title">Espaces en fin de ligne</strong>
+          <small data-i18n="opt-trim-lines-desc">Supprime les espaces invisibles</small>
+        </div>
+      </label>
+      <label class="option active">
+        <input type="checkbox" checked data-action="empty-lines" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-empty-lines-title">Lignes vides superflues</strong>
+          <small data-i18n="opt-empty-lines-desc">Maximum 1 ligne vide entre paragraphes</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="remove-all-empty" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-remove-all-empty-title">Toutes les lignes vides</strong>
+          <small data-i18n="opt-remove-all-empty-desc">Supprime absolument toutes les lignes vides</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="smart-quotes" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-smart-quotes-title">Guillemets typographiques</strong>
+          <small data-i18n="opt-smart-quotes-desc">Remplace " «» … — par '', '', ...</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="special-chars" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-special-chars-title">Caractères spéciaux</strong>
+          <small data-i18n="opt-special-chars-desc">Supprime ​ ‌ ‍ ​ et autres invisibles</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="to-lowercase" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-lowercase-title">Tout en minuscules</strong>
+          <small>TEXTE → texte</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="to-uppercase" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-uppercase-title">Tout en majuscules</strong>
+          <small>texte → TEXTE</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="capitalize-sentences" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-capitalize-title">Majuscule début de phrase</strong>
+          <small data-i18n="opt-capitalize-desc">première lettre après . ? !</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="remove-line-breaks" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-remove-breaks-title">Supprimer les sauts de ligne</strong>
+          <small data-i18n="opt-remove-breaks-desc">Fusionne tout en un seul bloc</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="add-line-breaks" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-add-breaks-title">Saut de ligne après point</strong>
+          <small data-i18n="opt-add-breaks-desc">Chaque phrase sur une nouvelle ligne</small>
+        </div>
+      </label>
+      <label class="option">
+        <input type="checkbox" data-action="remove-numbers" onchange="toggle(this.closest('.option'))">
+        <div class="option-text">
+          <strong data-i18n="opt-remove-numbers-title">Supprimer la numérotation</strong>
+          <small data-i18n="opt-remove-numbers-desc">Enlève "1. ", "- ", "• " en début de ligne</small>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <!-- Boutons -->
+  <div class="actions">
+    <button class="btn-clean" onclick="clean()" data-i18n="btn-clean">✦ Nettoyer le texte</button>
+    <button class="btn-copy" onclick="copyResult()" data-i18n="btn-copy">Copier le résultat</button>
+    <button class="btn-secondary" onclick="clearAll()" data-i18n="btn-clear">Tout effacer</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar" id="stats" style="display:none;">
+    <div class="stat-pill"><span data-i18n="stat-before">Avant</span> : <strong id="stat-before">0</strong> <span data-i18n="stat-chars">car.</span></div>
+    <div class="stat-pill"><span data-i18n="stat-after">Après</span> : <strong id="stat-after">0</strong> <span data-i18n="stat-chars">car.</span></div>
+    <div class="stat-pill"><span data-i18n="stat-saved">Économie</span> : <strong id="stat-saved">0</strong> <span data-i18n="stat-chars">car.</span></div>
+    <div class="stat-pill"><span data-i18n="stat-lines">Lignes</span> : <strong id="stat-lines">0</strong></div>
+  </div>
+
+  <!-- Zone pub milieu de page -->
+  <div style="text-align:center; margin: 0 0 2rem;">
+    <!-- ESPACE PUBLICITAIRE — Google AdSense rectangle 336×280 -->
+    <div style="height:90px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); display:inline-flex; align-items:center; justify-content:center; min-width:320px; max-width:100%; font-size:0.7rem; color:var(--ink3);">[ Emplacement publicitaire — AdSense 336×280 ]</div>
+  </div>
+
+</main>
+
+<footer>
+  <p>CleanYourWords — <span data-i18n="footer-note">Aucun texte n'est enregistré. Tout se passe dans votre navigateur.</span></p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const inputEl = document.getElementById('input');
+  const outputEl = document.getElementById('output');
+
+  function toggle(label) {
+    // Called from checkbox onchange — just sync the active class
+    const cb = label.querySelector('input[type=checkbox]');
+    label.classList.toggle('active', cb.checked);
+  }
+
+  function selectAll() {
+    document.querySelectorAll('.option').forEach(o => {
+      o.querySelector('input').checked = true;
+      o.classList.add('active');
+    });
+  }
+
+  function selectNone() {
+    document.querySelectorAll('.option').forEach(o => {
+      o.querySelector('input').checked = false;
+      o.classList.remove('active');
+    });
+  }
+  function getChecked(action) {
+    const cb = document.querySelector(`[data-action="${action}"]`);
+    return cb && cb.checked;
+  }
+
+  function clean() {
+    let text = inputEl.value;
+    if (!text.trim()) { showToast(t('toast-paste-first')); return; }
+
+    const before = text.length;
+
+    if (getChecked('special-chars')) {
+      text = text.replace(/[\u200B\u200C\u200D\uFEFF\u00AD\u2060]/g, '');
+    }
+
+    if (getChecked('smart-quotes')) {
+      text = text.replace(/[\u201C\u201D\u201E\u201F]/g, '"');
+      text = text.replace(/[\u2018\u2019\u201A\u201B]/g, "'");
+      text = text.replace(/[\u00AB\u00BB]/g, '"');
+      text = text.replace(/\u2026/g, '...');
+      text = text.replace(/\u2014/g, '-');
+      text = text.replace(/\u2013/g, '-');
+    }
+
+    if (getChecked('trim-lines')) {
+      text = text.split('\n').map(l => l.trimEnd()).join('\n');
+    }
+
+    if (getChecked('trim-spaces')) {
+      text = text.replace(/[ \t]+/g, ' ');
+      text = text.split('\n').map(l => l.trim()).join('\n');
+    }
+
+    if (getChecked('remove-numbers')) {
+      text = text.split('\n').map(l => l.replace(/^(\d+[\.\)]\s+|[-•·*]\s+)/, '')).join('\n');
+    }
+
+    if (getChecked('remove-all-empty')) {
+      text = text.split('\n').filter(l => l.trim() !== '').join('\n');
+    } else if (getChecked('empty-lines')) {
+      text = text.replace(/\n{3,}/g, '\n\n');
+    }
+
+    if (getChecked('to-lowercase') && getChecked('to-uppercase')) {
+      showToast(currentLang === 'fr'
+        ? '⚠️ Minuscules et majuscules ne peuvent pas être cochés ensemble.'
+        : '⚠️ Lowercase and uppercase cannot both be checked.');
+      return;
+    }
+
+    if (getChecked('remove-line-breaks') && getChecked('add-line-breaks')) {
+      showToast(currentLang === 'fr'
+        ? '⚠️ "Supprimer sauts" et "Ajouter sauts" sont incompatibles.'
+        : '⚠️ "Remove breaks" and "Add breaks" cannot both be checked.');
+      return;
+    }
+
+    if (getChecked('to-lowercase')) {
+      text = text.toLowerCase();
+    } else if (getChecked('to-uppercase')) {
+      text = text.toUpperCase();
+    }
+
+    if (getChecked('capitalize-sentences')) {
+      // Capitalize after . ! ? and at start of each line
+      text = text.replace(/(^|\n|[.!?]\s+)([a-z\u00e0-\u00ff])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+    }
+
+    if (getChecked('remove-line-breaks')) {
+      text = text.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+    } else if (getChecked('add-line-breaks')) {
+      text = text.replace(/([.!?])\s+/g, '$1\n');
+    }
+
+    text = text.trim();
+
+    outputEl.value = text;
+    const after = text.length;
+    const lines = text.split('\n').length;
+
+    document.getElementById('out-count').innerHTML = after.toLocaleString(currentLang) + ' <span data-i18n="chars">' + t('chars') + '</span>';
+    document.getElementById('stat-before').textContent = before.toLocaleString(currentLang);
+    document.getElementById('stat-after').textContent = after.toLocaleString(currentLang);
+    document.getElementById('stat-saved').textContent = (before - after).toLocaleString(currentLang);
+    document.getElementById('stat-lines').textContent = lines.toLocaleString(currentLang);
+    document.getElementById('stats').style.display = 'flex';
+
+    showToast(t('toast-cleaned'));
+  }
+
+  function copyResult() {
+    if (!outputEl.value) { showToast(t('toast-nothing-to-copy')); return; }
+    navigator.clipboard.writeText(outputEl.value).then(() => showToast(t('toast-copied'))).catch(() => {
+      outputEl.select();
+      document.execCommand('copy');
+      showToast(t('toast-copied'));
+    });
+  }
+
+  function clearAll() {
+    inputEl.value = '';
+    outputEl.value = '';
+    document.getElementById('in-count').innerHTML = '0 <span data-i18n="chars">' + t('chars') + '</span>';
+    document.getElementById('out-count').innerHTML = '0 <span data-i18n="chars">' + t('chars') + '</span>';
+    document.getElementById('stats').style.display = 'none';
+  }
+
+  function showToast(msg) {
+    const toastEl = document.getElementById('toast');
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+
+  // ── i18n SYSTEM ──
+  const i18n = {
+    fr: {
+      tagline: 'Le purificateur de texte instantané',
+      'hero-title': 'Texte collé, texte propre.<br><em style="font-style:italic;color:var(--accent);">Instantanément.</em>',
+      'hero-sub': "Collez votre texte depuis Word, PDF, email ou n'importe où. Cochez ce que vous voulez corriger. Cliquez. C'est propre.",
+      'panel-input': 'Texte brut',
+      'panel-output': 'Texte nettoyé',
+      chars: 'caractères',
+      'input-placeholder': "Collez votre texte ici...\n\nExemples :\n- Texte copié depuis Word avec des espaces  bizarres\n- Lignes vides inutiles\n\n\n- Caractères spéciaux : \" « » …\n- TOUT EN MAJUSCULES ou tOuT eN bAs",
+      'output-placeholder': 'Votre texte nettoyé apparaîtra ici...',
+      'options-title': 'Options de nettoyage',
+      'select-all': 'Tout cocher',
+      'select-none': 'Tout décocher',
+      'opt-trim-spaces-title': 'Espaces multiples',
+      'opt-trim-spaces-desc': 'Réduit "mot   mot" en "mot mot"',
+      'opt-trim-lines-title': 'Espaces en fin de ligne',
+      'opt-trim-lines-desc': 'Supprime les espaces invisibles',
+      'opt-empty-lines-title': 'Lignes vides superflues',
+      'opt-empty-lines-desc': 'Maximum 1 ligne vide entre paragraphes',
+      'opt-remove-all-empty-title': 'Toutes les lignes vides',
+      'opt-remove-all-empty-desc': 'Supprime absolument toutes les lignes vides',
+      'opt-smart-quotes-title': 'Guillemets typographiques',
+      'opt-smart-quotes-desc': "Remplace \" «» … — par '', '', ...",
+      'opt-special-chars-title': 'Caractères spéciaux',
+      'opt-special-chars-desc': 'Supprime les caractères invisibles',
+      'opt-lowercase-title': 'Tout en minuscules',
+      'opt-uppercase-title': 'Tout en majuscules',
+      'opt-capitalize-title': 'Majuscule début de phrase',
+      'opt-capitalize-desc': 'première lettre après . ? !',
+      'opt-remove-breaks-title': 'Supprimer les sauts de ligne',
+      'opt-remove-breaks-desc': 'Fusionne tout en un seul bloc',
+      'opt-add-breaks-title': 'Saut de ligne après point',
+      'opt-add-breaks-desc': 'Chaque phrase sur une nouvelle ligne',
+      'opt-remove-numbers-title': 'Supprimer la numérotation',
+      'opt-remove-numbers-desc': 'Enlève "1. ", "- ", "• " en début de ligne',
+      'btn-clean': '✦ Nettoyer le texte',
+      'btn-copy': 'Copier le résultat',
+      'btn-clear': 'Tout effacer',
+      'stat-before': 'Avant',
+      'stat-after': 'Après',
+      'stat-saved': 'Économie',
+      'stat-lines': 'Lignes',
+      'stat-chars': 'car.',
+      'footer-note': "Aucun texte n'est enregistré. Tout se passe dans votre navigateur.",
+      // toasts
+      'toast-paste-first': "Collez d'abord du texte !",
+      'toast-cleaned': 'Texte nettoyé !',
+      'toast-nothing-to-copy': 'Rien à copier — nettoyez d\'abord le texte.',
+      'toast-copied': 'Copié dans le presse-papiers !',
+      // grammar type labels
+    },
+    en: {
+      tagline: 'The instant text purifier',
+      'hero-title': 'Pasted text, clean text.<br><em style="font-style:italic;color:var(--accent);">Instantly.</em>',
+      'hero-sub': 'Paste your text from Word, PDF, email, or anywhere. Check what you want to fix. Click. Done.',
+      'panel-input': 'Raw text',
+      'panel-output': 'Clean text',
+      chars: 'characters',
+      'input-placeholder': "Paste your text here...\n\nExamples:\n- Text copied from Word with extra   spaces\n- Unnecessary blank lines\n\n\n- Special characters: \" « » …\n- ALL CAPS or mIxEd CaSe",
+      'output-placeholder': 'Your cleaned text will appear here...',
+      'options-title': 'Cleaning options',
+      'select-all': 'Check all',
+      'select-none': 'Uncheck all',
+      'opt-trim-spaces-title': 'Multiple spaces',
+      'opt-trim-spaces-desc': 'Reduces "word   word" to "word word"',
+      'opt-trim-lines-title': 'Trailing spaces',
+      'opt-trim-lines-desc': 'Removes invisible end-of-line spaces',
+      'opt-empty-lines-title': 'Excess blank lines',
+      'opt-empty-lines-desc': 'Max 1 blank line between paragraphs',
+      'opt-remove-all-empty-title': 'All blank lines',
+      'opt-remove-all-empty-desc': 'Removes every single blank line',
+      'opt-smart-quotes-title': 'Typographic quotes',
+      'opt-smart-quotes-desc': "Replaces \" «» … — with '', '', ...",
+      'opt-special-chars-title': 'Special characters',
+      'opt-special-chars-desc': 'Removes invisible/zero-width characters',
+      'opt-lowercase-title': 'All lowercase',
+      'opt-uppercase-title': 'All uppercase',
+      'opt-capitalize-title': 'Capitalize sentences',
+      'opt-capitalize-desc': 'First letter after . ? !',
+      'opt-remove-breaks-title': 'Remove line breaks',
+      'opt-remove-breaks-desc': 'Merges everything into one block',
+      'opt-add-breaks-title': 'Line break after period',
+      'opt-add-breaks-desc': 'Each sentence on a new line',
+      'opt-remove-numbers-title': 'Remove numbering',
+      'opt-remove-numbers-desc': 'Strips "1. ", "- ", "• " from line starts',
+      'btn-clean': '✦ Clean text',
+      'btn-copy': 'Copy result',
+      'btn-clear': 'Clear all',
+      'stat-before': 'Before',
+      'stat-after': 'After',
+      'stat-saved': 'Saved',
+      'stat-lines': 'Lines',
+      'stat-chars': 'ch.',
+      'footer-note': 'No text is stored. Everything happens in your browser.',
+      'toast-paste-first': 'Paste some text first!',
+      'toast-cleaned': 'Text cleaned!',
+      'toast-nothing-to-copy': 'Nothing to copy — clean the text first.',
+      'toast-copied': 'Copied to clipboard!',
+    }
+  };
+
+  let currentLang = 'fr';
+
+  function t(key, ...args) {
+    const val = i18n[currentLang][key] || i18n['fr'][key] || key;
+    return typeof val === 'function' ? val(...args) : val;
+  }
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.getElementById('html-root').lang = lang === 'fr' ? 'fr' : 'en';
+    document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+    // Update all data-i18n elements
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const val = t(key);
+      if (typeof val === 'string') el.innerHTML = val;
+    });
+
+    // Update placeholders
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      el.placeholder = t(key);
+    });
+
+    // Update char counts locale
+    const inVal = inputEl.value.length;
+    document.getElementById('in-count').innerHTML = inVal.toLocaleString(lang) + ' <span data-i18n="chars">' + t('chars') + '</span>';
+    const outVal = outputEl.value.length;
+    document.getElementById('out-count').innerHTML = outVal.toLocaleString(lang) + ' <span data-i18n="chars">' + t('chars') + '</span>';
+
+    // Update page title
+    document.title = lang === 'fr'
+      ? 'CleanYourWords — Purificateur de texte instantané'
+      : 'CleanYourWords — Instant Text Purifier';
+  }
+
+  // Attach input listener here, after t() and currentLang are defined
+  inputEl.addEventListener('input', () => {
+    const n = inputEl.value.length;
+    document.getElementById('in-count').innerHTML = n.toLocaleString(currentLang) + ' <span data-i18n="chars">' + t('chars') + '</span>';
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') clean();
+  });
+</script>
+
+</body>
+</html>
